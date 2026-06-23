@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Celestra '26 — Einthoven Club, MIST</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --deep: #0a0f1c;
+      --panel: #141e2e;
+      --border: rgba(99,180,255,0.15);
+      --accent: #5ba3e8;
+      --gold: #e8c97d;
+      --text: #f0f4f8;
+      --muted: #a8bbd0;
+      --teal: #4ecdc4;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--deep);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      font-weight: 400;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* STARFIELD */
+    #stars {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 20% 50%, #0d1a2e 0%, #060b14 100%);
+    }
+    .star {
+      position: absolute; background: white; border-radius: 50%;
+      animation: twinkle var(--d,3s) ease-in-out infinite;
+      animation-delay: var(--delay,0s);
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: var(--min-op,0.2); transform: scale(1); }
+      50%      { opacity: var(--max-op,0.9); transform: scale(1.4); }
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.9rem 2.5rem;
+      backdrop-filter: blur(16px);
+      background: rgba(10,15,28,0.6);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    nav.scrolled { border-bottom-color: var(--border); }
+    .nav-logo { font-family: Arial, sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width:600px) { .nav-links { display: none; } }
+
+    /* (hero section removed) */
+
+    /* SECTIONS */
+    section {
+      position: relative; z-index: 1;
+      max-width: 1100px; margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+    .section-label {
+      font-family: Arial, sans-serif;
+      font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 0.7rem;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::before { content:''; display:inline-block; width:28px; height:1px; background:var(--accent); }
+    .section-title {
+      font-family: Arial, sans-serif;
+      font-size: clamp(1.9rem,4vw,3rem);
+      font-weight: 700; line-height: 1.15; margin-bottom: 1rem;
+      color: #ffffff;
+    }
+    .section-title em { font-style: normal; color: var(--gold); }
+
+    /* ABOUT */
+    #about { border-top: 1px solid var(--border); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3.5rem; margin-top: 2.5rem; align-items: start;
+    }
+    @media (max-width:700px) { .about-grid { grid-template-columns:1fr; gap:2rem; } }
+    .about-text p { color: #c8d8e8; font-size: 0.97rem; line-height: 1.85; margin-bottom: 1.1rem; font-weight: 400; }
+    .about-text p strong { color: #ffffff; font-weight: 700; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem 1.3rem;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(91,163,232,0.35); transform: translateY(-3px); }
+    .stat-num { font-family: Arial, sans-serif; font-size: 2.6rem; font-weight: 700; color: var(--accent); line-height: 1; display: block; }
+    .stat-label { font-family: Arial, sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 0.35rem; }
+
+    /* DIVIDER / QUOTE */
+    .divider { height: 1px; background: linear-gradient(90deg,transparent,var(--border),transparent); margin: 0 auto; max-width:600px; }
+    .pull-quote {
+      text-align: center; max-width: 680px;
+      margin: 0 auto; padding: 5rem 2rem;
+      position: relative; z-index: 1;
+    }
+    .pull-quote blockquote {
+      font-family: Arial, sans-serif;
+      font-size: clamp(1.15rem,2.5vw,1.7rem);
+      font-weight: 700; font-style: italic;
+      line-height: 1.55; color: #ffffff;
+    }
+    .pull-quote cite {
+      display: block; margin-top: 1rem;
+      font-family: Arial, sans-serif;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); font-style: normal;
+    }
+
+    /* TIMELINE */
+    #timeline { border-top: 1px solid var(--border); }
+    .timeline-list { margin-top: 2.5rem; position: relative; padding-left: 2.2rem; }
+    .timeline-list::before {
+      content:''; position:absolute; left:0; top:8px; bottom:0;
+      width:1px; background: linear-gradient(to bottom, var(--accent), transparent);
+    }
+    .timeline-item {
+      position:relative; margin-bottom: 2.4rem;
+      opacity:0; transform:translateX(-20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .timeline-item.visible { opacity:1; transform:translateX(0); }
+    .timeline-dot {
+      position:absolute; left:-2.2rem; top:5px;
+      width:9px; height:9px; border-radius:50%;
+      background:var(--accent); box-shadow:0 0 8px rgba(91,163,232,0.6);
+      transform:translateX(4px);
+    }
+    .timeline-time { font-family:Arial,sans-serif; font-size:0.68rem; font-weight:700; letter-spacing:0.15em; color:var(--accent); text-transform:uppercase; margin-bottom:0.25rem; }
+    .timeline-event { font-family:Arial,sans-serif; font-size:1.1rem; font-weight:700; color:#ffffff; margin-bottom:0.25rem; }
+    .timeline-desc { font-family:Arial,sans-serif; font-size:0.88rem; font-weight:400; color:#c0d0e0; line-height:1.7; }
+
+    /* HIGHLIGHTS */
+    #highlights { border-top: 1px solid var(--border); }
+    .highlights-grid {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+      gap: 1.3rem; margin-top: 2.5rem;
+    }
+    .highlight-card {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:14px; padding:1.8rem 1.6rem;
+      position:relative; overflow:hidden;
+      opacity:0; transform:translateY(20px);
+      transition: opacity 0.5s, transform 0.5s, border-color 0.3s;
+    }
+    .highlight-card.visible { opacity:1; transform:translateY(0); }
+    .highlight-card:hover { border-color:rgba(91,163,232,0.3); transform:translateY(-4px); }
+    .highlight-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background: linear-gradient(90deg, transparent, var(--card-color,var(--accent)), transparent);
+    }
+    .highlight-icon { font-size:1.7rem; margin-bottom:0.9rem; display:block; }
+    .highlight-title { font-family:Arial,sans-serif; font-size:1rem; font-weight:700; color:#ffffff; margin-bottom:0.5rem; }
+    .highlight-body { font-family:Arial,sans-serif; font-size:0.86rem; font-weight:400; color:#b8cad8; line-height:1.72; }
+
+    /* WINNERS — 4 column layout */
+    #winners { border-top: 1px solid var(--border); }
+    .winners-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 1.2rem;
+      margin-top: 2.5rem;
+    }
+    @media (max-width:800px) { .winners-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width:480px) { .winners-grid { grid-template-columns: 1fr; } }
+    .winners-col {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .winners-col-header {
+      padding: 0.9rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(91,163,232,0.07);
+    }
+    .winners-col-header h3 {
+      font-family: Arial, sans-serif;
+      font-size: 0.82rem; font-weight: 700;
+      color: var(--accent); text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .winners-list { padding: 0.6rem 0; }
+    .winner-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0.65rem 1.1rem;
+      border-bottom: 1px solid rgba(99,180,255,0.06);
+      transition: background 0.2s;
+    }
+    .winner-row:last-child { border-bottom: none; }
+    .winner-row:hover { background: rgba(91,163,232,0.05); }
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: Arial, sans-serif;
+      font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border-radius: 20px; padding: 3px 9px; flex-shrink: 0;
+    }
+    .badge-gold   { background:rgba(232,201,125,0.18); color:#f0d060; border:1px solid rgba(232,201,125,0.3); }
+    .badge-silver { background:rgba(200,200,220,0.14); color:#d0d0e8; border:1px solid rgba(200,200,220,0.25); }
+    .badge-bronze { background:rgba(205,127,50,0.18);  color:#d4a06a; border:1px solid rgba(205,127,50,0.28); }
+    .winner-name {
+      font-family: Arial, sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      color: #e8f0f8;
+    }
+    .winner-inst {
+      font-family: Arial, sans-serif;
+      font-size: 0.72rem; font-weight: 400;
+      color: var(--muted); margin-top: 1px;
+    }
+
+    /* GALLERY — fixed photos from code */
+    #gallery { border-top: 1px solid var(--border); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      grid-auto-rows: 220px;
+      gap: 10px;
+      margin-top: 2.5rem;
+    }
+    @media (max-width:600px) { .gallery-grid { grid-template-columns: 1fr 1fr; grid-auto-rows:150px; } }
+    .gallery-cell {
+      border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      position: relative;
+    }
+    .gallery-cell.featured { grid-column: span 2; }
+    .gallery-cell img {
+      width:100%; height:100%; object-fit:cover; display:block;
+    }
+    .gallery-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(10,15,28,0.82));
+      padding: 1.2rem 0.8rem 0.6rem;
+      font-family: Arial, sans-serif;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: #e0ecf8;
+    }
+    /* Empty slot (no image uploaded yet) */
+    .gallery-cell-empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .gallery-cell-empty .slot-icon { font-size: 1.8rem; opacity: 0.25; }
+    .gallery-cell-empty .slot-label {
+      font-family: Arial, sans-serif;
+      font-size: 0.68rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); opacity: 0.6;
+    }
+
+    /* MEMORIES */
+    #memories { border-top: 1px solid var(--border); }
+    .memory-form { margin-top: 2.2rem; max-width: 620px; }
+    .memory-form label {
+      display:block; font-family:Arial,sans-serif;
+      font-size:0.65rem; font-weight:700;
+      letter-spacing:0.15em; text-transform:uppercase;
+      color: #c0d0e0; margin-bottom:0.45rem;
+    }
+    .memory-form input,
+    .memory-form textarea {
+      width:100%; background:var(--panel);
+      border:1px solid var(--border); border-radius:8px;
+      color:#f0f4f8; font-family:Arial,sans-serif;
+      font-size:0.94rem; font-weight:400;
+      padding:0.82rem 1rem; margin-bottom:1.1rem;
+      outline:none; transition:border-color 0.2s; resize:vertical;
+    }
+    .memory-form input:focus,
+    .memory-form textarea:focus { border-color:rgba(91,163,232,0.45); }
+    .memory-form textarea { min-height:110px; }
+    .btn-submit {
+      background:transparent; border:1px solid var(--accent);
+      color:var(--accent); font-family:Arial,sans-serif;
+      font-size:0.75rem; font-weight:700;
+      letter-spacing:0.15em; text-transform:uppercase;
+      padding:0.72rem 1.8rem; border-radius:6px;
+      cursor:pointer; transition:background 0.2s, color 0.2s;
+    }
+    .btn-submit:hover { background:var(--accent); color:var(--deep); }
+    .memories-wall {
+      margin-top: 2.5rem; display: grid;
+      gap: 1.1rem; grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+    }
+    .memory-note {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:12px; padding:1.3rem 1.3rem 0.9rem;
+      position:relative; animation:pop-in 0.35s ease;
+    }
+    @keyframes pop-in { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+    .memory-note-text {
+      font-family:Arial,sans-serif; font-size:0.95rem; font-weight:400;
+      font-style:italic; line-height:1.65; color:#ddeeff; margin-bottom:0.7rem;
+    }
+    .memory-note-author {
+      font-family:Arial,sans-serif; font-size:0.68rem; font-weight:700;
+      letter-spacing:0.1em; text-transform:uppercase; color:#90a8c0;
+    }
+    .memory-delete {
+      position:absolute; top:9px; right:11px;
+      background:none; border:none; color:var(--muted);
+      font-size:0.95rem; cursor:pointer; opacity:0.4;
+      transition:opacity 0.2s;
+    }
+    .memory-delete:hover { opacity:0.9; }
+
+    /* FOOTER */
+    footer {
+      position:relative; z-index:1;
+      border-top:1px solid var(--border);
+      text-align:center; padding:3.5rem 2rem;
+      color: #90a8c0; font-size:0.8rem;
+    }
+    footer .footer-logo {
+      font-family:Arial,sans-serif; font-size:1.5rem; font-weight:700;
+      color:#ffffff; margin-bottom:0.45rem; letter-spacing:0.02em;
+    }
+    footer p { font-family:Arial,sans-serif; letter-spacing:0.04em; margin-bottom:0.3rem; font-weight:400; color:#90a8c0; }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Celestra '26</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#timeline">Schedule</a></li>
+    <li><a href="#highlights">Highlights</a></li>
+    <li><a href="#winners">Winners</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#memories">Memories</a></li>
+  </ul>
+</nav>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label">The Event</p>
+  <h2 class="section-title">Where science <em>meets</em> imagination</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p><strong>Celestra '26</strong> was the annual flagship event of the Einthoven Club — the biomedical engineering society of the Military Institute of Science and Technology (MIST), Dhaka.</p>
+      <p>The event brought together students, researchers, and innovators from across the country to explore the frontiers of biomedical engineering through competitions, workshops, and collaborative sessions.</p>
+      <p>From project showcases to quiz battles and technical presentations, Celestra '26 was a testament to the <strong>passion and intellect</strong> that defines the BME community at MIST.</p>
+      <p>This page is a living archive — a place to preserve the memories, achievements, and moments that made Celestra '26 unforgettable.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-num" id="cnt-participants">0</span><span class="stat-label">Participants</span></div>
+      <div class="stat-card"><span class="stat-num" id="cnt-events">0</span><span class="stat-label">Events</span></div>
+      <div class="stat-card"><span class="stat-num" id="cnt-institutions">0</span><span class="stat-label">Institutions</span></div>
+      <div class="stat-card"><span class="stat-num" id="cnt-days">0</span><span class="stat-label">Days</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="pull-quote">
+  <blockquote>"The heart of engineering is not the machine — it is the human story it serves."</blockquote>
+  <cite>— Theme of Celestra '26</cite>
+</div>
+<div class="divider"></div>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <p class="section-label">Programme</p>
+  <h2 class="section-title">Event <em>schedule</em></h2>
+  <div class="timeline-list" id="timeline-list"></div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<section id="highlights">
+  <p class="section-label">Segments</p>
+  <h2 class="section-title">Event <em>highlights</em></h2>
+  <div class="highlights-grid" id="highlights-grid"></div>
+</section>
+
+<!-- WINNERS -->
+<section id="winners">
+  <p class="section-label">Honours</p>
+  <h2 class="section-title">Our <em>champions</em></h2>
+  <div class="winners-grid" id="winners-grid"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <p class="section-label">Gallery</p>
+  <h2 class="section-title">Captured <em>memories</em></h2>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</section>
+
+<!-- MEMORIES -->
+<section id="memories">
+  <p class="section-label">Community</p>
+  <h2 class="section-title">Leave a <em>memory</em></h2>
+  <p style="color:#b0c8de;font-family:Arial,sans-serif;font-size:0.9rem;max-width:540px;margin-bottom:0.4rem;font-weight:400;">Share a moment, a thought, or a message that will stay with Celestra '26 forever.</p>
+  <div class="memory-form">
+    <label for="mem-name">Your name</label>
+    <input type="text" id="mem-name" placeholder="e.g. Rahim Uddin, BME 27" />
+    <label for="mem-text">Your memory</label>
+    <textarea id="mem-text" placeholder="Write something you will always remember about Celestra 26..."></textarea>
+    <button class="btn-submit" onclick="addMemory()">Add to the wall</button>
+  </div>
+  <div class="memories-wall" id="memories-wall"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-logo">Einthoven Club</p>
+  <p>Biomedical Engineering Department, MIST &middot; Dhaka, Bangladesh</p>
+  <p style="margin-top:0.9rem;opacity:0.5;">Celestra '26 &middot; All memories preserved with love.</p>
+</footer>
+
+<script>
+  /* =====================================================
+     EDIT DATA HERE
+  ===================================================== */
+  const STATS = { participants: 200, events: 4, institutions: 15, days: 1 };
+
+  const TIMELINE_DATA = [
+    { time: "09:00 AM", event: "Inauguration Ceremony", desc: "Official opening with address by the Chief Guest, faculty advisors, and club president." },
+    { time: "10:30 AM", event: "Project Showcase", desc: "Teams presented prototype biomedical devices and research findings to a panel of judges." },
+    { time: "12:00 PM", event: "Idea Competition", desc: "Participants pitched innovative biomedical engineering ideas before a panel of evaluators." },
+    { time: "02:00 PM", event: "CAD Competition", desc: "Competitors designed biomedical components using CAD software under timed conditions." },
+    { time: "03:30 PM", event: "Poster Competition", desc: "Research posters judged on scientific content, visual clarity, and presentation quality." },
+    { time: "05:00 PM", event: "Closing & Award Ceremony", desc: "Recognition of all winners, honourable mentions, and a message of gratitude from the organising committee." }
+  ];
+
+  const HIGHLIGHTS_DATA = [
+    { icon: "🔬", title: "Project Showcase", color: "#5ba3e8",
+      body: "Student teams presented working biomedical prototypes — from ECG monitors to AI-assisted diagnostic tools — judged on innovation, technical depth, and real-world impact." },
+    { icon: "💡", title: "Idea Competition", color: "#e8c97d",
+      body: "Participants pitched bold, original ideas to solve pressing healthcare challenges. Creativity and feasibility were at the heart of every proposal." },
+    { icon: "🖥️", title: "CAD Competition", color: "#a78bfa",
+      body: "Competitors raced to design precise biomedical components using computer-aided design software, testing their technical skills under pressure." },
+    { icon: "🎨", title: "Poster Competition", color: "#4ecdc4",
+      body: "Research posters were evaluated on scientific rigour, visual communication, and the ability to convey complex ideas clearly and compellingly." }
+  ];
+
+  /* Winners: each segment has its own array of {pos, name, inst, tier} */
+  const WINNERS_DATA = {
+    "Project Showcase": [
+      { pos:"1st", name:"Team PulseWave", inst:"MIST", tier:"gold" },
+      { pos:"2nd", name:"Team NeuroSync", inst:"BUET", tier:"silver" },
+      { pos:"3rd", name:"Team BioSense",  inst:"KUET", tier:"bronze" }
+    ],
+    "Idea Competition": [
+      { pos:"1st", name:"Team Innovate",  inst:"MIST", tier:"gold" },
+      { pos:"2nd", name:"Team ThinkBME",  inst:"RUET", tier:"silver" },
+      { pos:"3rd", name:"Team Vision",    inst:"SUST", tier:"bronze" }
+    ],
+    "CAD Competition": [
+      { pos:"1st", name:"Arif Hassan",    inst:"MIST", tier:"gold" },
+      { pos:"2nd", name:"Sadia Islam",    inst:"BUET", tier:"silver" },
+      { pos:"3rd", name:"Nabil Ahmed",    inst:"KUET", tier:"bronze" }
+    ],
+    "Poster Competition": [
+      { pos:"1st", name:"Md. Farhan",     inst:"MIST", tier:"gold" },
+      { pos:"2nd", name:"Nadia Rahman",   inst:"SUST", tier:"silver" },
+      { pos:"3rd", name:"Tahmid Hossain", inst:"RUET", tier:"bronze" }
+    ]
+  };
+
+  /*
+    GALLERY PHOTOS — paste your base64 data URIs here.
+    Format: { label: "Caption text", src: "data:image/jpeg;base64,..." }
+    The first item spans 2 columns (featured). Leave src as "" to show an empty slot.
+    To get a base64 string: open browser console and run:
+      const r=new FileReader(); r.onload=e=>console.log(e.target.result); r.readAsDataURL(yourFile)
+    Or use an online tool like base64.guru/converter/encode/image
+  */
+  const GALLERY_PHOTOS = [
+    { label: "",  featured: true,  src: "club poster (7000 x 2100 px).jpg" },
+    { label: "",  featured: false, src: "4b308cd4-bfec-416a-a689-9fec02629c99.jpg" },
+    { label: "",        featured: false, src: "8d4a38a6-6953-4730-80d4-f6361f1cceb2.jpg" },
+    { label: "",          featured: false, src: "96f9734c-afff-4e07-a2ef-ddf4058ad21b.jpg" },
+    { label: "",    featured: false, src: "648847008_1602919541427739_4739272062488950516_n.jpg" },
+    { label: "",        featured: false, src: "652179830_1604555801264113_6231999289148485897_n.jpg" }
+  ];
+  /* ===================================================== */
+
+  // Starfield
+  const sc = document.getElementById("stars");
+  for (let i = 0; i < 160; i++) {
+    const s = document.createElement("div"); s.className = "star";
+    const sz = Math.random()*2+0.4;
+    s.style.cssText = "left:"+Math.random()*100+"%;top:"+Math.random()*100+"%;width:"+sz+"px;height:"+sz+"px;--d:"+(2+Math.random()*4)+"s;--delay:"+Math.random()*5+"s;--min-op:"+(0.1+Math.random()*0.15)+";--max-op:"+(0.5+Math.random()*0.45)+";";
+    sc.appendChild(s);
+  }
+
+  // Nav logo upload
+  function loadNavLogo(evt) {
+    const f = evt.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+      document.getElementById("nav-logo-img").src = e.target.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  // Nav scroll
+  window.addEventListener("scroll", () => document.getElementById("nav").classList.toggle("scrolled", window.scrollY > 50));
+
+  // Counters
+  function animateCount(el, target, dur) {
+    dur = dur || 1600;
+    const t0 = performance.now();
+    (function step(now) {
+      const p = Math.min((now-t0)/dur, 1);
+      el.textContent = Math.round(p*p*target).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target.toLocaleString();
+    })(t0);
+  }
+  new IntersectionObserver(function(e) {
+    if (e[0].isIntersecting) {
+      animateCount(document.getElementById("cnt-participants"), STATS.participants, 1600);
+      animateCount(document.getElementById("cnt-events"), STATS.events, 800);
+      animateCount(document.getElementById("cnt-institutions"), STATS.institutions, 1200);
+      animateCount(document.getElementById("cnt-days"), STATS.days, 500);
+    }
+  }, { threshold:0.3 }).observe(document.getElementById("about"));
+
+  // Timeline
+  TIMELINE_DATA.forEach(function(item) {
+    const el = document.createElement("div"); el.className = "timeline-item";
+    el.innerHTML = "<div class=\"timeline-dot\"></div><div class=\"timeline-time\">"+item.time+"</div><div class=\"timeline-event\">"+item.event+"</div><div class=\"timeline-desc\">"+item.desc+"</div>";
+    document.getElementById("timeline-list").appendChild(el);
+  });
+
+  // Highlights
+  HIGHLIGHTS_DATA.forEach(function(item) {
+    const el = document.createElement("div"); el.className = "highlight-card";
+    el.style.setProperty("--card-color", item.color);
+    el.innerHTML = "<span class=\"highlight-icon\">"+item.icon+"</span><div class=\"highlight-title\">"+item.title+"</div><div class=\"highlight-body\">"+item.body+"</div>";
+    document.getElementById("highlights-grid").appendChild(el);
+  });
+
+  // Winners — 4 column layout
+  Object.keys(WINNERS_DATA).forEach(function(segment) {
+    const col = document.createElement("div"); col.className = "winners-col";
+    let rows = "";
+    WINNERS_DATA[segment].forEach(function(w) {
+      const cls = w.tier==="gold"?"badge-gold":w.tier==="silver"?"badge-silver":"badge-bronze";
+      rows += "<div class=\"winner-row\"><span class=\"badge "+cls+"\">"+w.pos+"</span><div><div class=\"winner-name\">"+w.name+"</div><div class=\"winner-inst\">"+w.inst+"</div></div></div>";
+    });
+    col.innerHTML = "<div class=\"winners-col-header\"><h3>"+segment+"</h3></div><div class=\"winners-list\">"+rows+"</div>";
+    document.getElementById("winners-grid").appendChild(col);
+  });
+
+  // Gallery
+  GALLERY_PHOTOS.forEach(function(photo, i) {
+    const cell = document.createElement("div");
+    cell.className = "gallery-cell" + (photo.featured ? " featured" : "");
+    if (photo.src && photo.src.length > 10) {
+      cell.innerHTML = "<img src=\""+photo.src+"\" alt=\""+photo.label+"\" /><div class=\"gallery-caption\">"+photo.label+"</div>";
+    } else {
+      cell.classList.add("gallery-cell-empty");
+      cell.innerHTML = "<div class=\"slot-icon\">📷</div><span class=\"slot-label\">"+photo.label+"</span>";
+    }
+    document.getElementById("gallery-grid").appendChild(cell);
+  });
+
+  // Scroll reveal
+  const ro = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add("visible"); });
+  }, { threshold:0.1 });
+  document.querySelectorAll(".timeline-item, .highlight-card").forEach(function(el) { ro.observe(el); });
+
+  // Memory wall
+  const MK = "celestra26_memories";
+  let memories;
+  try { memories = JSON.parse(localStorage.getItem(MK)) || seed(); } catch(e) { memories = seed(); }
+  function seed() {
+    return [
+      { name:"Organizing Team", text:"Thank you to every participant, volunteer, and faculty member who made Celestra 26 what it was. We made history together." },
+      { name:"Einthoven Club",  text:"From the first heartbeat of planning to the final applause — Celestra 26 will live in our hearts forever." }
+    ];
+  }
+  function save() { try { localStorage.setItem(MK, JSON.stringify(memories)); } catch(e) {} }
+  function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function renderMemories() {
+    const w = document.getElementById("memories-wall"); w.innerHTML = "";
+    memories.forEach(function(m, i) {
+      const d = document.createElement("div"); d.className = "memory-note";
+      d.innerHTML = "<button class=\"memory-delete\" onclick=\"delMem("+i+")\">&#x2715;</button><p class=\"memory-note-text\">&#8220;"+esc(m.text)+"&#8221;</p><span class=\"memory-note-author\">&#8212; "+esc(m.name)+"</span>";
+      w.appendChild(d);
+    });
+  }
+  function addMemory() {
+    const name = document.getElementById("mem-name").value.trim() || "Anonymous";
+    const text = document.getElementById("mem-text").value.trim(); if (!text) return;
+    memories.unshift({ name:name, text:text }); save(); renderMemories();
+    document.getElementById("mem-name").value = "";
+    document.getElementById("mem-text").value = "";
+  }
+  function delMem(i) { memories.splice(i,1); save(); renderMemories(); }
+  renderMemories();
+</script>
+</body>
+</html>
